@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Challenge a Friend | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="challenge" data-nav="challenge">
+
+<main class="container page">
+  <div class="page-intro">
+    <h1>Challenge a friend</h1>
+    <p>Share your code with a classmate, take the same quiz, and see who scores higher.</p>
+  </div>
+
+  <div class="row">
+    <section class="card stack" aria-labelledby="send-title">
+      <h2 id="send-title">Your challenge code</h2>
+      <div class="quiz-info" id="quiz-info"></div>
+      <div class="code" id="challenge-code"></div>
+      <div class="field">
+        <label for="challenge-link">Or share this link</label>
+        <div class="link-row">
+          <input type="text" id="challenge-link" readonly>
+          <button type="button" class="btn btn-primary btn-sm" id="copy-btn">Copy link</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card card-yellow stack" aria-labelledby="join-title">
+      <h2 id="join-title">Got a code?</h2>
+      <p class="small">Enter the code your friend sent you to take their quiz.</p>
+      <form class="stack" id="join-form" novalidate>
+        <div class="field">
+          <label for="join-code">Challenge code</label>
+          <input type="text" id="join-code" placeholder="e.g. ISKO-1234" autocomplete="off">
+        </div>
+        <p class="form-msg" id="join-msg" role="status"></p>
+        <button type="submit" class="btn btn-dark btn-sm">Take challenge</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card stack" aria-labelledby="results-title">
+    <h2 id="results-title">Your challenge results</h2>
+    <div class="stack" id="results"></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/challenge.js"></script>
+</body>
+</html>

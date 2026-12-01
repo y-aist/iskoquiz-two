@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Take a Quiz | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="quiz" data-nav="library" class="focus-mode">
+
+<main class="container page quiz-page">
+  <!-- Shown when the course has no quiz yet -->
+  <section class="card result" id="empty-view" hidden>
+    <h2>No quiz here yet</h2>
+    <p class="muted" id="empty-text">This quiz is coming soon.</p>
+    <a href="index.html#library" class="btn btn-primary btn-sm">Back to GE courses</a>
+  </section>
+
+  <div id="quiz-wrap" class="stack" style="gap:var(--gap)" hidden>
+    <div class="quiz-head">
+      <div>
+        <div class="quiz-subject" id="quiz-subject"></div>
+        <h1 id="quiz-title"></h1>
+      </div>
+      <div class="segmented" role="group" aria-label="Study mode">
+        <button type="button" class="active" aria-pressed="true" data-mode="quiz">Quiz</button>
+        <button type="button" aria-pressed="false" data-mode="flashcard">Flashcard</button>
+        <button type="button" aria-pressed="false" data-mode="timed">Timed</button>
+      </div>
+    </div>
+
+    <div class="quiz-status">
+      <strong id="counter"></strong>
+      <span class="timer" id="timer" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span id="timer-text">05:00</span></span>
+      <span id="score-text"></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <section class="card stack" id="quiz-view" aria-live="polite">
+      <p class="question-text" id="question"></p>
+      <div class="options" id="options"></div>
+      <p class="explain" id="explain" hidden></p>
+    </section>
+
+    <section class="card flashcard" id="card-view" aria-live="polite" hidden>
+      <span class="side" id="card-side">QUESTION</span>
+      <p class="card-text" id="card-text"></p>
+      <button type="button" class="btn btn-outline btn-sm" id="flip-btn">Flip card</button>
+    </section>
+
+    <section class="card result" id="result-view" hidden>
+      <h2>Quiz finished!</h2>
+      <div class="big" id="final-score"></div>
+      <p class="muted">Saved to My Progress.</p>
+      <div class="btn-row" style="justify-content:center">
+        <button type="button" class="btn btn-primary btn-sm" id="restart-btn">Try again</button>
+        <a href="challenge.html" class="btn btn-outline btn-sm">Challenge a friend</a>
+      </div>
+    </section>
+
+    <div class="quiz-actions" id="quiz-actions">
+      <a href="challenge.html" class="btn btn-yellow btn-sm challenge-link">Challenge a friend</a>
+      <div class="nav-buttons">
+        <button type="button" class="btn btn-plain btn-sm" id="back-btn">Back</button>
+        <button type="button" class="btn btn-primary btn-sm" id="next-btn">Next question</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="index.html#library" class="quit">Quit quiz</a>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+
+<main class="auth">
+  <div class="card auth-card">
+    <section class="auth-brand">
+      <h1>Your reviewer, ready in minutes.</h1>
+      <p>One account keeps your progress in one place:</p>
+      <ul>
+        <li>Daily streak and badges</li>
+        <li>Personal best per subject</li>
+        <li>Your own challenge code</li>
+      </ul>
+    </section>
+
+    <form class="auth-form" id="auth-form" novalidate>
+      <img src="img/logo.png" alt="IskoQuiz" class="logo-big">
+      <div class="segmented" role="group" aria-label="Log in or sign up">
+        <button type="button" class="active" aria-pressed="true" data-mode="login">Log in</button>
+        <button type="button" aria-pressed="false" data-mode="signup">Create account</button>
+      </div>
+
+      <div class="field" id="name-field" hidden>
+        <label for="name">Full name</label>
+        <input id="name" autocomplete="name" placeholder="Juan Dela Cruz">
+      </div>
+      <div class="field">
+        <label for="email">CvSU email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="juan.delacruz@cvsu.edu.ph">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+      </div>
+
+      <p class="form-msg error" id="auth-msg" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Log in</button>
+      <p class="muted small" style="text-align:center">Only @cvsu.edu.ph emails can sign in.</p>
+    </form>
+  </div>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

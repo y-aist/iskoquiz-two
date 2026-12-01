@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Quiz | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="create" data-nav="create">
+
+<main class="container page">
+  <div class="page-intro">
+    <h1>Make a quiz from your notes</h1>
+    <p>Works for any subject, including your major courses. Upload a file or paste your notes, type the subject, and IskoQuiz writes the questions.</p>
+  </div>
+
+  <div class="create-layout">
+    <form class="card create-form" id="create-form" novalidate>
+      <div class="dropzone" id="dropzone">
+        <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+        <strong>Drop your notes here</strong>
+        <span class="muted small">PDF, DOCX or TXT, up to 10 MB</span>
+        <div class="dropzone-buttons">
+          <label class="btn btn-primary btn-sm" for="file-input">Choose file</label>
+          <button type="button" class="btn btn-outline btn-sm" id="paste-btn">Paste notes</button>
+        </div>
+        <input type="file" id="file-input" accept=".pdf,.docx,.txt" hidden>
+      </div>
+
+      <div class="file-row" id="file-row" hidden>
+        <span class="file-badge" id="file-type"></span>
+        <div class="file-info"><div class="file-name" id="file-name"></div><div class="muted" style="font-size:13px">Ready</div></div>
+        <button type="button" class="icon-btn" id="remove-file" aria-label="Remove file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+
+      <textarea id="notes" aria-label="Paste your notes" placeholder="Paste your notes here..." hidden></textarea>
+
+      <div class="field">
+        <label for="subject">Subject</label>
+        <input id="subject" list="subject-list" placeholder="e.g. Computer Programming 1" autocomplete="off">
+        <datalist id="subject-list"></datalist>
+      </div>
+
+      <fieldset>
+        <legend>Number of items</legend>
+        <div class="pills" id="item-pills">
+          <button type="button" class="pill" aria-pressed="false">10</button>
+          <button type="button" class="pill active" aria-pressed="true">20</button>
+          <button type="button" class="pill" aria-pressed="false">30</button>
+          <button type="button" class="pill" aria-pressed="false">50</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Question types</legend>
+        <div class="checks">
+          <label><input type="checkbox" name="type" value="mc" checked> Multiple choice</label>
+          <label><input type="checkbox" name="type" value="tf" checked> True or false</label>
+          <label><input type="checkbox" name="type" value="id"> Identification</label>
+        </div>
+      </fieldset>
+
+      <p class="form-msg" id="create-msg" role="status"></p>
+      <button type="submit" class="btn btn-primary" style="align-self:flex-start">Generate quiz</button>
+    </form>
+
+    <aside class="create-side">
+      <div class="card stack">
+        <h2 style="font-size:18px">Preview of your quiz</h2>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <span class="muted small">Your questions show up here. You can edit or delete any of them before saving.</span>
+      </div>
+      <div class="card card-yellow tip"><strong>Tip:</strong> Clear headings and bullet points in your notes make better questions.</div>
+    </aside>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/create.js"></script>
+</body>
+</html>

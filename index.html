@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- Header, footer and phone tab bar are added by js/app.js -->
+<body data-page="home" data-nav="home">
+
+<main>
+  <section class="container hero">
+    <div class="hero-text">
+      <span class="chip chip-yellow" id="hero-chip" style="align-self:flex-start">For every Iskolar ng CvSU</span>
+      <h1>Review smarter, not longer.</h1>
+      <p>Ready-made quizzes for your GE courses, plus a generator that turns your own notes into a quiz for any major subject.</p>
+      <div class="btn-row" id="hero-buttons">
+        <a href="login.html" class="btn btn-primary">Log in with CvSU email</a>
+        <a href="#library" class="btn btn-outline">Browse GE courses</a>
+      </div>
+    </div>
+    <div class="hero-preview" aria-hidden="true">
+      <div class="card preview-card">
+        <strong style="color:var(--green);font-size:14px">GNED 02 &middot; Ethics</strong>
+        <div class="progress-track"><div class="progress-fill" style="width:30%"></div></div>
+        <p class="question-text" style="font-size:18px">What is the study of moral principles called?</p>
+        <div class="option">A. Logic</div>
+        <div class="option correct">B. Ethics &middot; Correct!</div>
+        <div class="option">C. Aesthetics</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filled in by js/home.js when logged in -->
+  <section class="container stats" id="stats" aria-label="Your progress" hidden></section>
+
+  <section class="container" id="library" aria-labelledby="library-title">
+    <div class="section-head">
+      <h2 id="library-title">GE courses</h2>
+      <span class="muted small" id="library-note"></span>
+    </div>
+    <div class="course-grid" id="course-grid"></div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <div class="container">
+      <h2 id="how-title">How IskoQuiz works</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><h3>Pick or make a quiz</h3><p>Choose a GE course quiz, or upload your notes to generate one for any subject.</p></div>
+        <div class="step"><span class="step-num">2</span><h3>Review your way</h3><p>Switch between Quiz, Flashcard and Timed modes depending on how you study.</p></div>
+        <div class="step"><span class="step-num">3</span><h3>Track and challenge</h3><p>Keep your streak alive, earn badges, and send your code to a friend to compare scores.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
