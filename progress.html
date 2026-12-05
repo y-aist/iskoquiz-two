@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="progress" data-nav="progress">
+<body data-page="progress" data-nav="progress" class="wait">
 
 <main class="container page">
   <div class="page-intro">
@@ -34,7 +34,7 @@
         <div><h2 id="streak-title">Daily streak</h2><div class="streak-big" id="streak-count"></div></div>
       </div>
       <div class="week" id="week"></div>
-      <a href="index.html#library" class="btn btn-yellow btn-sm">Take today's quiz</a>
+      <a href="library.html" class="btn btn-yellow btn-sm">Take today's quiz</a>
     </section>
 
     <section class="card stack" aria-labelledby="badges-title">
@@ -49,6 +49,15 @@
   <section class="card stack" aria-labelledby="bests-title">
     <h2 id="bests-title">Personal best by subject</h2>
     <div class="stack" id="bests"></div>
+  </section>
+
+  <section class="card stack" aria-labelledby="history-title">
+    <div class="section-head">
+      <h2 id="history-title">Quiz history</h2>
+      <span class="muted small" id="history-note"></span>
+    </div>
+    <div class="history" id="history"></div>
+    <button type="button" class="btn btn-plain btn-sm" id="history-btn" hidden>Show all</button>
   </section>
 </main>
 

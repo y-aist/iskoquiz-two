@@ -1,54 +1,69 @@
 /* =========================================================
    IskoQuiz core (loaded on every page)
    1. Accounts and storage   2. Progress math   3. Shared layout
-   Front end only: accounts live in this browser's localStorage.
+   Accounts and records are saved by the backend. No passwords are kept here.
    ========================================================= */
 
 /* ---------- 1. Accounts and storage ---------- */
-const USERS_KEY = 'iskoquiz.users';
-const SESSION_KEY = 'iskoquiz.session';
 const CVSU_EMAIL = /^[a-z0-9._%+-]+@cvsu\.edu\.ph$/;
 
 const $ = id => document.getElementById(id);
-const allUsers = () => JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-const currentUser = () => allUsers()[localStorage.getItem(SESSION_KEY)] || null;
 
-function saveUser(user) {
-  const users = allUsers();
-  users[user.email] = user;
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+// Sends a request to the backend. Throws an error with a message for the student.
+// data is sent as JSON. A FormData (for files) is sent as it is.
+async function api(method, address, data) {
+  const isForm = data instanceof FormData;
+  let response;
+  try {
+    response = await fetch('/api' + address, {
+      method,
+      headers: data && !isForm ? { 'Content-Type': 'application/json' } : {},
+      body: data && !isForm ? JSON.stringify(data) : data,
+    });
+  } catch (error) {
+    throw new Error('Cannot reach the IskoQuiz backend. Start it, then open the website at http://localhost:3000.');
+  }
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const problem = new Error(answer.error || 'The backend had a problem. Please try again.');
+    problem.status = response.status;
+    throw problem;
+  }
+  return answer;
 }
 
-function newUser(name, email, hash) {
-  return {
-    name, email, hash, code: makeCode(), joined: todayKey(),
-    days: [], bestStreak: 0, bests: {}, quizzesTaken: 0, quizzesMade: 0, challenges: [],
-  };
-}
+// The logged-in student's own data. Pages do "await ready" before using it.
+let account = { user: null, materials: [], banks: [] };
+let backendOk = true;
 
-// Unique challenge code per account, e.g. ISKO-4821
-function makeCode() {
-  const used = Object.values(allUsers()).map(u => u.code);
-  let code;
-  do code = 'ISKO-' + Math.floor(1000 + Math.random() * 9000); while (used.includes(code));
-  return code;
-}
+const ready = api('GET', '/me')
+  .then(data => {
+    if (!('user' in data)) throw new Error('This is not the IskoQuiz backend.');
+    account = data;
+  })
+  .catch(() => { backendOk = false; });
 
-async function hashPassword(email, password) {
-  const bytes = new TextEncoder().encode(email + ':' + password);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
+const currentUser = () => account.user;
+
+// Pages with class="wait" stay hidden until their scripts are done.
+// When we are leaving for another page, they stay hidden so they don't flash.
+let leaving = false;
+ready.then(() => setTimeout(() => {
+  if (!leaving) document.body.classList.remove('wait');
+}));
 
 // Pages that need an account call this first
 function requireLogin() {
   const user = currentUser();
-  if (!user) location.replace('login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
+  if (!user) {
+    leaving = true;
+    location.replace('login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search));
+  }
   return user;
 }
 
-function logout() {
-  localStorage.removeItem(SESSION_KEY);
+async function logout() {
+  try { await api('POST', '/auth/logout'); } catch (error) { return alert(error.message); }
   location.href = 'login.html';
 }
 
@@ -77,14 +92,16 @@ const BADGES = [
 const earnedBadges = user => BADGES.filter(b => b.earned(user));
 const topScore = user => Math.max(0, ...Object.values(user.bests));
 
-// Call when a quiz ends: updates best score, streak and counts
-function recordResult(subject, percent) {
-  const user = currentUser();
-  user.quizzesTaken++;
-  user.bests[subject] = Math.max(user.bests[subject] || 0, percent);
-  if (!user.days.includes(todayKey())) user.days.push(todayKey());
-  user.bestStreak = Math.max(user.bestStreak, currentStreak(user.days));
-  saveUser(user);
+// Call when a quiz ends. The backend updates the history, best score, streak and counts.
+// attempt is { key, title, mode, score, total }. Returns '' when saved, or the problem.
+async function recordResult(subject, attempt, countsAsBest = true) {
+  try {
+    const result = await api('POST', '/attempts', { ...attempt, subject, countsAsBest, day: todayKey() });
+    account.user = result.user;
+    return '';
+  } catch (error) {
+    return error.message;
+  }
 }
 
 /* ---------- 3. Shared layout (header, footer, phone tab bar) ---------- */
@@ -101,14 +118,18 @@ const ICONS = {
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 
+// tab: true means it also shows in the phone tab bar
 const NAV = [
-  { id: 'home', href: 'index.html', label: 'Home' },
-  { id: 'library', href: 'index.html#library', label: 'Library' },
-  { id: 'create', href: 'create.html', label: 'Create' },
-  { id: 'progress', href: 'progress.html', label: 'Progress' },
-  { id: 'challenge', href: 'challenge.html', label: 'Challenge' },
+  { id: 'home', href: 'index.html', label: 'Home', tab: true },
+  { id: 'library', href: 'library.html', label: 'Library', tab: true },
+  { id: 'create', href: 'create.html', label: 'Create', tab: true },
+  { id: 'progress', href: 'progress.html', label: 'Progress', tab: true },
+  { id: 'challenge', href: 'challenge.html', label: 'Challenge', tab: true },
+  { id: 'about', href: 'about.html', label: 'About', tab: false },
+  { id: 'help', href: 'contact.html', label: 'Help', tab: false },
 ];
 
 // Escape text before putting it in HTML (names, subjects typed by users)
@@ -117,30 +138,52 @@ const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).t
 
 function renderLayout() {
   const page = document.body.dataset.nav;
-  const user = currentUser();
   const isAuthPage = document.body.dataset.page === 'login';
   const current = id => (id === page ? ' class="active" aria-current="page"' : '');
 
-  const right = isAuthPage ? ''
-    : user ? `<a href="progress.html" class="avatar" title="${esc(user.name)}" aria-label="Your profile">${esc(initials(user.name))}</a>`
-    : '<a href="login.html" class="btn btn-primary btn-sm">Log in</a>';
+  // The avatar or Log in button shows once we know who is logged in
+  if (!isAuthPage) ready.then(() => {
+    const user = currentUser();
+    $('header-user').innerHTML = user ? `<a href="progress.html" class="avatar" title="${esc(user.name)}" aria-label="Your profile">${esc(initials(user.name))}</a>`
+      : '<a href="login.html" class="btn btn-primary btn-sm">Log in</a>';
+  });
 
   document.body.insertAdjacentHTML('afterbegin', `
     <header class="site-header">
       <div class="container header-inner">
         <a href="index.html" class="logo"><img src="img/logo.png" alt="IskoQuiz home"></a>
-        ${isAuthPage ? '' : `<nav class="nav-links" aria-label="Main menu">${NAV.map(n => `<a href="${n.href}"${current(n.id)}>${n.label}</a>`).join('')}</nav>`}
-        ${right}
+        <nav class="nav-links" id="nav-links" aria-label="Main menu">${NAV.map(n => `<a href="${n.href}"${current(n.id)}>${n.label}</a>`).join('')}</nav>
+        <div class="header-right">
+          <span id="header-user"></span>
+          <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">${icon(ICONS.menu)}</button>
+        </div>
       </div>
     </header>`);
 
   document.body.insertAdjacentHTML('beforeend', `
     <footer class="container site-footer">
       <span>&copy; ${new Date().getFullYear()} IskoQuiz &middot; Cavite State University</span>
-      <nav aria-label="Footer"><a href="#">About</a><a href="#">Help</a><a href="#">Contact</a></nav>
+      <nav aria-label="Footer"><a href="about.html">About</a><a href="contact.html">Help</a><a href="contact.html#contact">Contact</a></nav>
     </footer>
-    ${isAuthPage ? '' : `<nav class="tabbar" aria-label="Main menu">${NAV.map(n =>
-      `<a href="${n.href}" aria-label="${n.label}" title="${n.label}"${current(n.id)}>${icon(ICONS[n.id])}</a>`).join('')}</nav>`}`);
+    <nav class="tabbar" aria-label="Quick menu">${NAV.filter(n => n.tab).map(n =>
+      `<a href="${n.href}" aria-label="${n.label}" title="${n.label}"${current(n.id)}>${icon(ICONS[n.id])}</a>`).join('')}</nav>`);
+
+  // Warn when the pages cannot talk to the backend (file opened directly, or Live Server)
+  ready.then(() => {
+    if (backendOk) return;
+    document.body.insertAdjacentHTML('afterbegin', `
+      <div role="alert" style="background:#fff4d6;color:#5a4300;padding:10px 16px;text-align:center;font-size:14px;border-bottom:1px solid #f0d78c">
+        IskoQuiz cannot reach its backend, so logging in and saving will not work.
+        Start the backend, then open <strong>http://localhost:3000</strong>.
+      </div>`);
+  });
+
+  // Menu button (phones and tablets)
+  $('menu-btn').addEventListener('click', () => {
+    const open = $('nav-links').classList.toggle('open');
+    $('menu-btn').setAttribute('aria-expanded', open);
+    $('menu-btn').setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
 }
 
 renderLayout();

@@ -1,5 +1,6 @@
 /* Challenge: every account has its own code, link and results */
-(() => {
+(async () => {
+  await ready;
   const user = requireLogin();
   if (!user) return;
 
@@ -10,7 +11,7 @@
   // Best quiz to show off (or a nudge for new accounts)
   const [subject, pct] = Object.entries(user.bests).sort((a, b) => b[1] - a[1])[0] || [];
   $('quiz-info').innerHTML = subject
-    ? `<div><div class="muted" style="font-size:13px">Your best quiz</div><strong>${esc(subject)}</strong></div><span>Score to beat: <strong>${pct}%</strong></span>`
+    ? `<div><div class="muted small">Your best quiz</div><strong>${esc(subject)}</strong></div><span>Score to beat: <strong>${pct}%</strong></span>`
     : '<span class="muted">Finish a quiz first so your friend has a score to beat.</span>';
 
   $('copy-btn').addEventListener('click', async () => {
@@ -21,14 +22,16 @@
   });
 
   // Join with a friend's code
-  $('join-form').addEventListener('submit', e => {
+  $('join-form').addEventListener('submit', async e => {
     e.preventDefault();
     const input = $('join-code');
     const code = input.value.trim().toUpperCase();
-    const friend = Object.values(allUsers()).find(u => u.code === code);
-    const error = !/^ISKO-\d{4}$/.test(code) ? 'Codes look like ISKO-1234.'
-      : code === user.code ? "That's your own code. Send it to a friend instead."
-      : !friend ? 'No account found with that code.' : '';
+    let friend;
+    let error = !/^ISKO-\d{4}$/.test(code) ? 'Codes look like ISKO-1234.'
+      : code === user.code ? "That's your own code. Send it to a friend instead." : '';
+    if (!error) {
+      try { friend = await api('POST', '/challenge/find', { code }); } catch (problem) { error = problem.message; }
+    }
 
     input.setAttribute('aria-invalid', Boolean(error));
     $('join-msg').className = 'form-msg ' + (error ? 'error' : 'ok');

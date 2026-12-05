@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reviewer | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="reviewer" data-nav="library">
+
+<main class="container page reviewer-page">
+  <section class="card result" id="empty-view" hidden>
+    <h2>Reviewer not found</h2>
+    <p class="muted">It may have been deleted, or it was saved on another account or device.</p>
+    <a href="library.html" class="btn btn-primary btn-sm">Back to Library</a>
+  </section>
+
+  <!-- Filled in by js/reviewer.js -->
+  <div class="stack" id="reviewer" hidden>
+    <p class="notice notice-ok" id="saved-msg" role="status" hidden>Saved to your Library!</p>
+
+    <div class="page-intro">
+      <span class="chip chip-green" id="source"></span>
+      <h1 id="title">Reviewer</h1>
+      <p id="summary"></p>
+    </div>
+
+    <div class="btn-row">
+      <a href="quiz.html" class="btn btn-primary btn-sm" id="quiz-btn">Take the quiz</a>
+      <a href="quiz.html" class="btn btn-yellow btn-sm" id="cards-btn">Study flashcards</a>
+      <a href="create.html" class="btn btn-plain btn-sm" id="edit-btn">Edit</a>
+      <a href="library.html" class="btn btn-plain btn-sm">Back to Library</a>
+    </div>
+
+    <p class="notice" id="ai-note" hidden>This was made by AI from your notes. Always compare it with your lessons.</p>
+
+    <div class="stack" id="sections"></div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/reviewer.js"></script>
+</body>
+</html>

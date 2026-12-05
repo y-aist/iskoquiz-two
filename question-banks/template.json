@@ -1,0 +1,30 @@
+[
+  {
+    "subject": "GNED 02 - Ethics",
+    "topic": "Sample Topic",
+    "questionType": "knowledge",
+    "question": "Replace this with a knowledge question. Which choice is the answer?",
+    "choices": { "A": "First choice", "B": "Second choice", "C": "Third choice", "D": "Fourth choice" },
+    "correctAnswer": "A",
+    "explanation": "Say why A is correct.",
+    "source": "Optional: chapter or page"
+  },
+  {
+    "subject": "GNED 02 - Ethics",
+    "topic": "Sample Topic",
+    "questionType": "situational",
+    "question": "Replace this with a situation. What should the student do?",
+    "choices": { "A": "First action", "B": "Second action", "C": "Third action", "D": "Fourth action" },
+    "correctAnswer": "B",
+    "explanation": "Say why B is correct."
+  },
+  {
+    "subject": "GNED 02 - Ethics",
+    "topic": "Sample Topic",
+    "questionType": "analysis",
+    "question": "Replace this with an analysis question. Which conclusion fits best?",
+    "choices": { "A": "First conclusion", "B": "Second conclusion", "C": "Third conclusion", "D": "Fourth conclusion" },
+    "correctAnswer": "C",
+    "explanation": "Say why C is correct."
+  }
+]

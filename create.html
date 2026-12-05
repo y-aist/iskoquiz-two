@@ -3,47 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Create Quiz | IskoQuiz</title>
+  <title>Create | IskoQuiz</title>
   <link rel="icon" href="img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="create" data-nav="create">
+<body data-page="create" data-nav="create" class="wait">
 
 <main class="container page">
   <div class="page-intro">
-    <h1>Make a quiz from your notes</h1>
-    <p>Works for any subject, including your major courses. Upload a file or paste your notes, type the subject, and IskoQuiz writes the questions.</p>
+    <h1 id="page-title">Create a reviewer or quiz</h1>
+    <p id="page-text">Import a PDF or paste your notes, then let the AI make study materials from them. You can also make your own from scratch.</p>
   </div>
 
-  <div class="create-layout">
+  <div class="create-layout" id="create-layout">
     <form class="card create-form" id="create-form" novalidate>
       <div class="dropzone" id="dropzone">
         <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
-        <strong>Drop your notes here</strong>
-        <span class="muted small">PDF, DOCX or TXT, up to 10 MB</span>
+        <strong>Drop your PDF here</strong>
+        <span class="muted small">Notes, lessons, modules or reviewers. PDF only, up to 10 MB</span>
         <div class="dropzone-buttons">
-          <label class="btn btn-primary btn-sm" for="file-input">Choose file</label>
+          <button type="button" class="btn btn-primary btn-sm" id="choose-btn">Choose PDF</button>
           <button type="button" class="btn btn-outline btn-sm" id="paste-btn">Paste notes</button>
         </div>
-        <input type="file" id="file-input" accept=".pdf,.docx,.txt" hidden>
+        <input type="file" id="file-input" aria-label="PDF file" accept=".pdf,application/pdf" hidden>
       </div>
 
       <div class="file-row" id="file-row" hidden>
-        <span class="file-badge" id="file-type"></span>
-        <div class="file-info"><div class="file-name" id="file-name"></div><div class="muted" style="font-size:13px">Ready</div></div>
+        <span class="file-badge">PDF</span>
+        <div class="file-info"><div class="file-name" id="file-name"></div><div class="muted small" id="file-status" role="status"></div></div>
         <button type="button" class="icon-btn" id="remove-file" aria-label="Remove file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
 
-      <textarea id="notes" aria-label="Paste your notes" placeholder="Paste your notes here..." hidden></textarea>
+      <div class="field" id="notes-field" hidden>
+        <label for="notes">Your notes</label>
+        <textarea id="notes" placeholder="Paste your notes here..."></textarea>
+        <span class="muted small" id="notes-count"></span>
+      </div>
 
       <div class="field">
         <label for="subject">Subject</label>
         <input id="subject" list="subject-list" placeholder="e.g. Computer Programming 1" autocomplete="off">
         <datalist id="subject-list"></datalist>
       </div>
+
+      <fieldset>
+        <legend>What do you want to generate?</legend>
+        <div class="checks">
+          <label><input type="checkbox" name="type" value="reviewer" checked> Reviewer notes</label>
+          <label><input type="checkbox" name="type" value="mc" checked> Multiple choice</label>
+          <label><input type="checkbox" name="type" value="tf"> True or false</label>
+          <label><input type="checkbox" name="type" value="id"> Identification</label>
+          <label><input type="checkbox" name="type" value="flashcards"> Flashcards</label>
+        </div>
+      </fieldset>
 
       <fieldset>
         <legend>Number of items</legend>
@@ -53,35 +68,101 @@
           <button type="button" class="pill" aria-pressed="false">30</button>
           <button type="button" class="pill" aria-pressed="false">50</button>
         </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Question types</legend>
-        <div class="checks">
-          <label><input type="checkbox" name="type" value="mc" checked> Multiple choice</label>
-          <label><input type="checkbox" name="type" value="tf" checked> True or false</label>
-          <label><input type="checkbox" name="type" value="id"> Identification</label>
-        </div>
+        <p class="muted small hint">Shared by all the question types and flashcards you picked.</p>
       </fieldset>
 
       <p class="form-msg" id="create-msg" role="status"></p>
-      <button type="submit" class="btn btn-primary" style="align-self:flex-start">Generate quiz</button>
+      <button type="submit" class="btn btn-primary" id="generate-btn">Generate</button>
     </form>
 
     <aside class="create-side">
+      <div class="card stack" id="preview">
+        <h2>Your study material</h2>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <span class="muted small" id="preview-text" role="status">Your result opens in an editor below. You can change or delete anything before saving.</span>
+      </div>
       <div class="card stack">
-        <h2 style="font-size:18px">Preview of your quiz</h2>
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
-        <span class="muted small">Your questions show up here. You can edit or delete any of them before saving.</span>
+        <h2>No PDF or notes?</h2>
+        <span class="muted small">Type your own topics, questions and flashcards. No AI needed.</span>
+        <button type="button" class="btn btn-outline btn-sm" id="manual-btn">Make it myself</button>
+      </div>
+      <!-- Question bank: js/importbank.js -->
+      <div class="card stack">
+        <h2>Have a question bank?</h2>
+        <span class="muted small">Import a JSON file with ready-made questions. No AI needed. <a href="question-banks/template.json" download>Download the template</a></span>
+        <button type="button" class="btn btn-outline btn-sm" id="bank-btn">Import JSON</button>
+        <input type="file" id="bank-input" aria-label="Question bank JSON file" accept=".json,application/json" hidden>
+        <div role="status">
+          <p class="form-msg" id="bank-msg"></p>
+          <ul class="bank-errors" id="bank-errors" hidden></ul>
+        </div>
+        <div class="stack" id="bank-preview" hidden>
+          <strong id="bank-summary"></strong>
+          <ul class="topic-list small" id="bank-subjects"></ul>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="bank-save">Add to question bank</button>
+            <button type="button" class="btn btn-plain btn-sm" id="bank-cancel">Cancel</button>
+          </div>
+        </div>
+        <div class="stack" id="bank-list"></div>
       </div>
       <div class="card card-yellow tip"><strong>Tip:</strong> Clear headings and bullet points in your notes make better questions.</div>
     </aside>
   </div>
+
+  <!-- Editor: opened by js/editor.js -->
+  <form class="card editor" id="editor" novalidate hidden>
+    <h2>Review and edit</h2>
+    <p class="notice" id="editor-note" hidden></p>
+
+    <div class="row">
+      <div class="field">
+        <label for="edit-title">Title</label>
+        <input id="edit-title" autocomplete="off" placeholder="e.g. Chapter 1 reviewer">
+      </div>
+      <div class="field">
+        <label for="edit-subject">Subject</label>
+        <input id="edit-subject" list="subject-list" autocomplete="off" placeholder="e.g. Computer Programming 1">
+      </div>
+    </div>
+
+    <section class="stack" aria-labelledby="notes-title">
+      <h3 id="notes-title">Reviewer notes</h3>
+      <div class="stack" id="edit-sections"></div>
+      <div class="btn-row"><button type="button" class="btn btn-outline btn-sm" id="add-section">Add topic</button></div>
+    </section>
+
+    <section class="stack" aria-labelledby="questions-title">
+      <h3 id="questions-title">Questions</h3>
+      <div class="stack" id="edit-questions"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline btn-sm" id="add-mc">Add multiple choice</button>
+        <button type="button" class="btn btn-outline btn-sm" id="add-tf">Add true or false</button>
+        <button type="button" class="btn btn-outline btn-sm" id="add-id">Add identification</button>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="flashcards-title">
+      <h3 id="flashcards-title">Flashcards</h3>
+      <div class="stack" id="edit-flashcards"></div>
+      <div class="btn-row"><button type="button" class="btn btn-outline btn-sm" id="add-flashcard">Add flashcard</button></div>
+    </section>
+
+    <p class="form-msg" id="editor-msg" role="alert"></p>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Save to Library</button>
+      <button type="button" class="btn btn-plain" id="discard-btn">Discard</button>
+    </div>
+  </form>
 </main>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/editor.js"></script>
 <script src="js/create.js"></script>
+<script src="js/questionbank.js"></script>
+<script src="js/importbank.js"></script>
 </body>
 </html>

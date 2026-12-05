@@ -1,5 +1,6 @@
 /* My Progress: everything here is read from the logged-in account */
-(() => {
+(async () => {
+  await ready;
   const user = requireLogin();
   if (!user) return;
 
@@ -38,8 +39,33 @@
     ? bests.map(([subject, pct]) => `
         <div class="best-row">
           <span>${esc(subject)}</span>
-          <div class="best-track"><div class="best-fill" style="width:${pct}%"></div></div>
+          <progress class="best-track" value="${pct}" max="100" aria-label="Best score: ${pct}%"></progress>
           <span class="best-score">${pct}%</span>
         </div>`).join('')
     : '<p class="empty">No scores yet. Finish a quiz and your best score per subject shows up here.</p>';
+
+  // Quiz history, newest first. Accounts made before this feature have no attempts yet.
+  const attempts = [...(user.attempts || [])].reverse();
+  const SHOWN = 10;
+  const average = Math.round(attempts.reduce((sum, a) => sum + a.percent, 0) / attempts.length);
+  $('history-note').textContent = attempts.length ? `${attempts.length} ${attempts.length === 1 ? 'attempt' : 'attempts'} · Average ${average}%` : '';
+
+  function renderHistory(list) {
+    $('history').innerHTML = list.length
+      ? list.map(a => `
+          <div class="history-row">
+            <div>
+              <strong>${esc(a.subject)}</strong>
+              <div class="muted small">${esc(a.title)}${a.mode === 'timed' ? ' · Timed' : ''}<br>${new Date(a.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div>
+            </div>
+            <span class="best-score">${a.score} / ${a.total}<br><span class="muted small">${a.percent}%</span></span>
+          </div>`).join('')
+      : '<p class="empty">No attempts yet. Every quiz you finish is listed here.</p>';
+  }
+  renderHistory(attempts.slice(0, SHOWN));
+  $('history-btn').hidden = attempts.length <= SHOWN;
+  $('history-btn').addEventListener('click', () => {
+    renderHistory(attempts);
+    $('history-btn').hidden = true;
+  });
 })();

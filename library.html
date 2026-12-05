@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library | IskoQuiz</title>
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- Header, footer and phone tab bar are added by js/app.js -->
+<body data-page="library" data-nav="library">
+
+<main class="container page">
+  <div class="page-intro">
+    <h1>Library</h1>
+    <p>All your reviewers, quizzes and flashcards, plus the GE subjects, in one place.</p>
+  </div>
+
+  <div class="library-tools">
+    <div class="field">
+      <label for="search">Search</label>
+      <input type="search" id="search" placeholder="Search by title or subject" autocomplete="off">
+    </div>
+    <div class="pills" role="group" aria-label="Show">
+      <button type="button" class="pill active" aria-pressed="true" data-filter="all">All</button>
+      <button type="button" class="pill" aria-pressed="false" data-filter="user">My Reviewers</button>
+      <button type="button" class="pill" aria-pressed="false" data-filter="ai">AI-Generated</button>
+      <button type="button" class="pill" aria-pressed="false" data-filter="ge">GE Subjects</button>
+      <button type="button" class="pill" aria-pressed="false" data-filter="other" id="other-pill" hidden>Other Subjects</button>
+    </div>
+  </div>
+
+  <p class="notice" id="bank-error" role="status" hidden></p>
+  <p class="empty" id="no-results" role="status" hidden>No matches. Try another word.</p>
+
+  <section id="user-section" aria-labelledby="user-title">
+    <div class="section-head">
+      <h2 id="user-title">My Reviewers</h2>
+      <span class="muted small" id="user-note"></span>
+    </div>
+    <div class="course-grid" id="user-grid"></div>
+  </section>
+
+  <section id="ai-section" aria-labelledby="ai-title">
+    <div class="section-head">
+      <h2 id="ai-title">AI-Generated Reviewers</h2>
+      <span class="muted small" id="ai-note"></span>
+    </div>
+    <div class="course-grid" id="ai-grid"></div>
+  </section>
+
+  <section id="ge-section" aria-labelledby="ge-title">
+    <div class="section-head">
+      <h2 id="ge-title">GE Subjects</h2>
+      <span class="muted small" id="ge-note"></span>
+    </div>
+    <div class="course-grid" id="ge-grid"></div>
+  </section>
+
+  <section id="other-section" aria-labelledby="other-title" hidden>
+    <div class="section-head">
+      <h2 id="other-title">Other Subjects</h2>
+      <span class="muted small" id="other-note"></span>
+    </div>
+    <div class="course-grid" id="other-grid"></div>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/questionbank.js"></script>
+<script src="js/library.js"></script>
+</body>
+</html>
