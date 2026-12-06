@@ -1,4 +1,9 @@
-[
+/* The GE question bank: every student gets these questions.
+   It is a .js file (not .json) so it also works when index.html is opened directly.
+   One question looks like this (the same as question-banks/template.json):
+   { "subject", "topic", "questionType", "question",
+     "choices": { "A", "B", "C", "D" }, "correctAnswer", "explanation", "source" } */
+const GE_QUESTIONS = [
   {
     "subject": "GNED 01 - Art Appreciation",
     "topic": "Introduction to Art",
@@ -5849,4 +5854,4 @@
     "explanation": "Ayon sa NAPC, hindi nakabatay sa matibay na pundasyon ang mabilis na paglago ng ekonomiya, kaya hindi ito nakatulong nang husto sa mahihirap.",
     "source": "Mga Sanhi ng Kahirapan sa Pilipinas: Ayon sa NAPC"
   }
-]
+];

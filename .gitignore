@@ -1,4 +1,7 @@
 # Never upload these
 node_modules/
 .env
-backend/data/
+backend/
+
+# Old copy of the site (its own repository)
+ISKOQUIZ/

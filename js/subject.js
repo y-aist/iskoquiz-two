@@ -1,8 +1,7 @@
 /* Subject: the question bank quizzes of one subject. Opens with subject.html?id=GNED01 */
-(async () => {
-  await ready;
+(() => {
   const id = new URLSearchParams(location.search).get('id') || '';
-  const { questions, errors } = await loadQuestionBank();
+  const { questions, errors } = loadQuestionBank();
   const group = groupBySubject(questions).find(g => g.subject.id === id);
 
   if (!group) {

@@ -10,12 +10,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="challenge" data-nav="challenge" class="wait">
+<body data-page="challenge" data-nav="challenge">
 
 <main class="container page">
   <div class="page-intro">
     <h1>Challenge a friend</h1>
-    <p>Share your code with a classmate, take the same quiz, and see who scores higher.</p>
+    <p>Take the same quizzes as a classmate, then compare your best scores. Accounts are saved in this browser, so use the same device.</p>
   </div>
 
   <div class="row">
@@ -23,25 +23,19 @@
       <h2 id="send-title">Your challenge code</h2>
       <div class="quiz-info" id="quiz-info"></div>
       <div class="code" id="challenge-code"></div>
-      <div class="field">
-        <label for="challenge-link">Or share this link</label>
-        <div class="link-row">
-          <input type="text" id="challenge-link" readonly>
-          <button type="button" class="btn btn-primary btn-sm" id="copy-btn">Copy link</button>
-        </div>
-      </div>
+      <button type="button" class="btn btn-primary btn-sm" id="copy-btn">Copy code</button>
     </section>
 
     <section class="card card-yellow stack" aria-labelledby="join-title">
       <h2 id="join-title">Got a code?</h2>
-      <p class="small">Enter the code your friend sent you to take their quiz.</p>
+      <p class="small">Enter your friend's code to compare your best scores in the subjects you both took.</p>
       <form class="stack" id="join-form" novalidate>
         <div class="field">
           <label for="join-code">Challenge code</label>
           <input type="text" id="join-code" placeholder="e.g. ISKO-1234" autocomplete="off">
         </div>
         <p class="form-msg" id="join-msg" role="status"></p>
-        <button type="submit" class="btn btn-dark btn-sm">Take challenge</button>
+        <button type="submit" class="btn btn-dark btn-sm">Compare scores</button>
       </form>
     </section>
   </div>

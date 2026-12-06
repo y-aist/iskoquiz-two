@@ -1,6 +1,5 @@
 /* My Progress: everything here is read from the logged-in account */
-(async () => {
-  await ready;
+(() => {
   const user = requireLogin();
   if (!user) return;
 
