@@ -1,12 +1,9 @@
 /* Reviewer: shows one saved material. Opens with reviewer.html?id=... */
-(async () => {
-  await ready;
+(() => {
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
 
-  // GE reviewers are open to everyone. Saved materials need an account.
-  const isGE = GE_REVIEWERS.some(reviewer => reviewer.id === id);
-  if (!isGE && !requireLogin()) return;
+  if (!requireLogin()) return;
 
   const material = findMaterial(id);
   if (!material) {
@@ -29,11 +26,10 @@
   $('cards-btn').href = quizLink + '&mode=flashcard';
   $('cards-btn').hidden = !material.questions.length && !material.flashcards.length;
   $('edit-btn').href = 'create.html?edit=' + encodeURIComponent(id);
-  $('edit-btn').hidden = isGE;
 
   const list = items => `<ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
 
-  // explanation and examples are only used by the GE reviewers
+  // explanation and examples are optional
   $('sections').innerHTML = material.sections.length
     ? material.sections.map(section => `
         <section class="card stack">

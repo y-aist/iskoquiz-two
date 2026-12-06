@@ -1,43 +1,39 @@
 /* Take a Quiz: Quiz, Flashcard and Timed modes.
-   quiz.html?id=GNED02      opens a GE course quiz from data.js
    quiz.html?material=...   opens a saved material (add &mode=flashcard for cards)
    quiz.html?bank=GNED02    opens question bank questions (add &topic=... and &type=...)
 
    Question bank quizzes show the answers only after the student submits.
    The other quizzes show the answer right after each question. */
-(async () => {
-  await ready;
+(() => {
   if (!requireLogin()) return;
 
   const params = new URLSearchParams(location.search);
-  const id = params.get('id');
-  const course = GE_COURSES.find(c => c.id === id);
   const material = findMaterial(params.get('material'));
 
   // Question bank
   const bankId = params.get('bank');
   const topic = params.get('topic') || '';
   const type = params.get('type') || '';
-  const bank = bankId ? await loadBankQuiz() : null;
+  const bank = bankId ? loadBankQuiz() : null;
   const isBank = Boolean(bank);
-  const quiz = bank || material || QUIZZES[id];
+  const quiz = bank || material;
 
-  async function loadBankQuiz() {
-    const { questions, errors } = await loadQuestionBank();
+  function loadBankQuiz() {
+    const { questions, errors } = loadQuestionBank();
     const group = groupBySubject(questions).find(g => g.subject.id === bankId);
     const picked = group ? pickQuestions(group.questions, topic, type) : [];
-    if (picked.length) return { subject: group.subject, title: quizTitle(topic && picked[0].topic, type), questions: picked };
+    if (picked.length) return { subject: group.subject, title: quizTitle(topic && picked[0].topic, type), questions: shuffle(picked) };
     $('empty-text').textContent = errors[0] || 'This quiz is not in your question bank.';
     return null;
   }
 
   if (!quiz) {
-    if (!bankId) $('empty-text').textContent = course ? `The ${course.title} quiz is coming soon.` : 'Pick something to study from your Library.';
+    if (!bankId) $('empty-text').textContent = 'Pick something to study from your Library.';
     $('empty-view').hidden = false;
     return;
   }
 
-  const subject = bank ? bank.subject.title : material ? material.subject : course.title;
+  const subject = bank ? bank.subject.title : material.subject;
   const questions = quiz.questions;
 
   // Use the saved flashcards. If there are none, turn the questions into cards.
@@ -57,12 +53,22 @@
   let current, score, answers, mode = 'quiz', flipped = false, timeLeft, timerId;
 
   $('quiz-wrap').hidden = false;
-  $('quiz-subject').textContent = course ? `${course.code} · ${course.title}` : subject;
+  $('quiz-subject').textContent = subject;
   $('quiz-title').textContent = quiz.title;
   if (isBank) {
     $('quiz-subject').textContent = subjectLabel(bank.subject);
     $('more-btn').href = $('quit-link').href = subjectLink(bank.subject.id);
     $('more-btn').hidden = false;
+  }
+
+  // New random order of the questions. Each question keeps its own answer, so checking stays correct.
+  function shuffle(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
   // The correct answer as words
@@ -191,7 +197,7 @@
     $('timer-text').textContent = `${pad(Math.floor(timeLeft / 60))}:${pad(timeLeft % 60)}`;
   }
 
-  async function showResults() {
+  function showResults() {
     clearInterval(timerId);
     $('quiz-view').hidden = $('card-view').hidden = $('quiz-actions').hidden = true;
     $('result-view').hidden = false;
@@ -211,17 +217,13 @@
       const countsAsBest = !isBank || questions.length >= MIN_FOR_BEST;
       $('result-title').textContent = 'Quiz finished!';
       $('final-score').textContent = `${score} / ${questions.length}`;
-      $('result-note').textContent = 'Saving...';
-      $('restart-btn').disabled = true;
       if (isBank) window.scrollTo(0, 0);
-      const problem = await recordResult(subject, {
-        key: isBank ? bankQuizKey(bank.subject.id, topic, type) : params.get('material') || id,
+      recordResult(subject, {
+        key: isBank ? bankQuizKey(bank.subject.id, topic, type) : params.get('material'),
         title: quiz.title, mode, score, total: questions.length,
       }, countsAsBest);
-      $('restart-btn').disabled = false;
-      $('result-note').textContent = problem ? `This score was not saved. ${problem}`
-        : isBank ? `${percent}% · Saved to My Progress.${countsAsBest ? '' : ` Quizzes with less than ${MIN_FOR_BEST} questions do not change your personal best.`}`
-        : 'Saved to My Progress.';
+      $('result-note').textContent = `${percent}% · Saved to My Progress.`
+        + (countsAsBest ? '' : ` Quizzes with less than ${MIN_FOR_BEST} questions do not change your personal best.`);
     }
   }
 

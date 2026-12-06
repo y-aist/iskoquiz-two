@@ -1,37 +1,42 @@
 /* =========================================================
    Saved study materials (reviewers, quizzes, flashcards)
-   Saved by the backend. Only the logged-in account's materials are here.
+   Saved in localStorage. Each one has an owner (the email of the account).
 
    One material looks like this:
-   { id, source, title, subject, updated,
+   { id, owner, source, title, subject, updated,
      sections:   [{ heading, points: [] }],
      questions:  [{ type: 'mc' | 'tf' | 'id', q, options: [], answer, explain }],
      flashcards: [{ front, back }] }
 
    answer is a position (0, 1, 2...) for mc and tf, and text for id.
-   source is 'user' (made by hand), 'ai' (made from notes) or 'ge' (from data.js).
+   source is 'user' (made by hand).
    ========================================================= */
-const SOURCE_LABELS = { ge: 'GE Subject', user: 'My Reviewer', ai: 'AI-Generated' };
+const SOURCE_LABELS = { user: 'My Reviewer', ai: 'AI-Generated' }; // 'ai' only for reviewers made by the old AI tool
 
 // Only the logged-in account's materials, newest first
 function myMaterials() {
-  return [...account.materials].sort((a, b) => b.updated - a.updated);
+  const user = currentUser();
+  return load('iskoquiz.materials', [])
+    .filter(material => user && material.owner === user.email)
+    .sort((a, b) => b.updated - a.updated);
 }
 
-// Looks in the GE reviewers first, then in the account's own materials
-function findMaterial(id) {
-  return [...GE_REVIEWERS, ...myMaterials()].find(material => material.id === id);
+const findMaterial = id => myMaterials().find(material => material.id === id);
+
+// Adds a new material, or replaces the old version
+function saveMaterial(material) {
+  const user = currentUser();
+  const all = load('iskoquiz.materials', []);
+  const others = all.filter(item => item.id !== material.id);
+  if (others.length === all.length) { // a new one counts for the Note Maker badge
+    user.quizzesMade++;
+    saveUser(user);
+  }
+  store('iskoquiz.materials', [...others, { ...material, owner: user.email, updated: Date.now() }]);
 }
 
-// Adds a new material, or replaces the old version. Throws an error if it was not saved.
-async function saveMaterial(material) {
-  const saved = (await api('PUT', '/materials/' + encodeURIComponent(material.id), material)).material;
-  account.materials = [...account.materials.filter(item => item.id !== saved.id), saved];
-}
-
-async function deleteMaterial(id) {
-  await api('DELETE', '/materials/' + encodeURIComponent(id));
-  account.materials = account.materials.filter(material => material.id !== id);
+function deleteMaterial(id) {
+  store('iskoquiz.materials', load('iskoquiz.materials', []).filter(material => material.id !== id));
 }
 
 // A new empty material for the logged-in account
@@ -41,9 +46,6 @@ function blankMaterial(source) {
     title: '', subject: '', sections: [], questions: [], flashcards: [],
   };
 }
-
-// 1 question, 2 questions
-const countText = (number, word) => `${number} ${word}${number === 1 ? '' : 's'}`;
 
 // e.g. "3 topics · 10 questions · 5 flashcards"
 function describeMaterial(material) {

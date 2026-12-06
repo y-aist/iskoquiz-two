@@ -1,7 +1,6 @@
 /* =========================================================
    Editor (bottom part of the Create page)
-   Used for AI results, for reviewers made by hand, and for editing
-   saved ones. "draft" is the material being edited. Typing in a box
+   Used for reviewers made by hand and for editing saved ones. "draft" is the material being edited. Typing in a box
    changes the draft right away. Nothing is stored until Save.
    ========================================================= */
 let draft = null;
@@ -166,16 +165,10 @@ function findProblem() {
   return '';
 }
 
-let saving = false;
-
-async function saveDraft() {
-  if (saving) return;
+function saveDraft() {
   let problem = findProblem();
-
   if (!problem) {
-    saving = true;
-    try { await saveMaterial(draft); } catch (error) { problem = error.message; }
-    saving = false;
+    try { saveMaterial(draft); } catch (error) { problem = 'Not saved. This browser has no more space for IskoQuiz data.'; }
   }
   if (problem) {
     $('editor-msg').className = 'form-msg error';

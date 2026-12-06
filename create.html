@@ -10,87 +10,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="create" data-nav="create" class="wait">
+<body data-page="create" data-nav="create">
 
 <main class="container page">
   <div class="page-intro">
     <h1 id="page-title">Create a reviewer or quiz</h1>
-    <p id="page-text">Import a PDF or paste your notes, then let the AI make study materials from them. You can also make your own from scratch.</p>
+    <p id="page-text">Make your own reviewer, quiz and flashcards, or import a question bank.</p>
   </div>
 
   <div class="create-layout" id="create-layout">
-    <form class="card create-form" id="create-form" novalidate>
-      <div class="dropzone" id="dropzone">
-        <span class="icon-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
-        <strong>Drop your PDF here</strong>
-        <span class="muted small">Notes, lessons, modules or reviewers. PDF only, up to 10 MB</span>
-        <div class="dropzone-buttons">
-          <button type="button" class="btn btn-primary btn-sm" id="choose-btn">Choose PDF</button>
-          <button type="button" class="btn btn-outline btn-sm" id="paste-btn">Paste notes</button>
-        </div>
-        <input type="file" id="file-input" aria-label="PDF file" accept=".pdf,application/pdf" hidden>
-      </div>
-
-      <div class="file-row" id="file-row" hidden>
-        <span class="file-badge">PDF</span>
-        <div class="file-info"><div class="file-name" id="file-name"></div><div class="muted small" id="file-status" role="status"></div></div>
-        <button type="button" class="icon-btn" id="remove-file" aria-label="Remove file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      </div>
-
-      <div class="field" id="notes-field" hidden>
-        <label for="notes">Your notes</label>
-        <textarea id="notes" placeholder="Paste your notes here..."></textarea>
-        <span class="muted small" id="notes-count"></span>
-      </div>
-
-      <div class="field">
-        <label for="subject">Subject</label>
-        <input id="subject" list="subject-list" placeholder="e.g. Computer Programming 1" autocomplete="off">
-        <datalist id="subject-list"></datalist>
-      </div>
-
-      <fieldset>
-        <legend>What do you want to generate?</legend>
-        <div class="checks">
-          <label><input type="checkbox" name="type" value="reviewer" checked> Reviewer notes</label>
-          <label><input type="checkbox" name="type" value="mc" checked> Multiple choice</label>
-          <label><input type="checkbox" name="type" value="tf"> True or false</label>
-          <label><input type="checkbox" name="type" value="id"> Identification</label>
-          <label><input type="checkbox" name="type" value="flashcards"> Flashcards</label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Number of items</legend>
-        <div class="pills" id="item-pills">
-          <button type="button" class="pill" aria-pressed="false">10</button>
-          <button type="button" class="pill active" aria-pressed="true">20</button>
-          <button type="button" class="pill" aria-pressed="false">30</button>
-          <button type="button" class="pill" aria-pressed="false">50</button>
-        </div>
-        <p class="muted small hint">Shared by all the question types and flashcards you picked.</p>
-      </fieldset>
-
-      <p class="form-msg" id="create-msg" role="status"></p>
-      <button type="submit" class="btn btn-primary" id="generate-btn">Generate</button>
-    </form>
-
-    <aside class="create-side">
-      <div class="card stack" id="preview">
-        <h2>Your study material</h2>
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
-        <span class="muted small" id="preview-text" role="status">Your result opens in an editor below. You can change or delete anything before saving.</span>
-      </div>
+    <div class="create-side">
       <div class="card stack">
-        <h2>No PDF or notes?</h2>
-        <span class="muted small">Type your own topics, questions and flashcards. No AI needed.</span>
+        <h2>Make your own reviewer</h2>
+        <span class="muted small">Type your own topics, questions and flashcards.</span>
+        <datalist id="subject-list"></datalist>
         <button type="button" class="btn btn-outline btn-sm" id="manual-btn">Make it myself</button>
       </div>
       <!-- Question bank: js/importbank.js -->
       <div class="card stack">
         <h2>Have a question bank?</h2>
-        <span class="muted small">Import a JSON file with ready-made questions. No AI needed. <a href="question-banks/template.json" download>Download the template</a></span>
+        <span class="muted small">Import a JSON file with ready-made questions. <a href="question-banks/template.json" download>Download the template</a></span>
         <button type="button" class="btn btn-outline btn-sm" id="bank-btn">Import JSON</button>
         <input type="file" id="bank-input" aria-label="Question bank JSON file" accept=".json,application/json" hidden>
         <div role="status">
@@ -107,8 +46,8 @@
         </div>
         <div class="stack" id="bank-list"></div>
       </div>
-      <div class="card card-yellow tip"><strong>Tip:</strong> Clear headings and bullet points in your notes make better questions.</div>
-    </aside>
+      <div class="card card-yellow tip"><strong>Tip:</strong> Short questions with one clear answer make the best quizzes.</div>
+    </div>
   </div>
 
   <!-- Editor: opened by js/editor.js -->
@@ -158,6 +97,7 @@
 </main>
 
 <script src="js/data.js"></script>
+<script src="js/ge-questions.js"></script>
 <script src="js/app.js"></script>
 <script src="js/materials.js"></script>
 <script src="js/editor.js"></script>

@@ -1,7 +1,6 @@
 /* Create page: import a JSON question bank.
    The file is checked first. Nothing is saved until "Add to question bank". */
-(async () => {
-  await ready;
+(() => {
   if (!currentUser()) return;
 
   const MAX_BANK_MB = 2;
@@ -31,7 +30,7 @@
     if (errors.length) return showMessage(`${file.name} was not imported. Fix this, then try again:`, 'error', errors);
 
     // Skip what the bank already has
-    const existing = (await loadQuestionBank()).questions;
+    const existing = loadQuestionBank().questions;
     const fresh = mergeQuestions(existing, questions).slice(existing.length);
     const skipped = questions.length - fresh.length;
     if (!fresh.length) return showMessage('All the questions in that file are already in the question bank. Nothing was changed.', 'ok');
@@ -46,7 +45,7 @@
   }
 
   function renderBanks() {
-    $('bank-list').innerHTML = account.banks.map(bank => `
+    $('bank-list').innerHTML = myBanks().map(bank => `
       <div class="file-row">
         <div class="file-info"><div class="file-name">${esc(bank.fileName)}</div><div class="muted small">${countText(bank.questions.length, 'question')}</div></div>
         <button type="button" class="btn btn-plain btn-sm" data-remove="${bank.id}" aria-label="Remove ${esc(bank.fileName)}">Remove</button>
@@ -63,16 +62,13 @@
     }
   });
 
-  $('bank-save').addEventListener('click', async () => {
+  $('bank-save').addEventListener('click', () => {
     if (!pending) return;
     const { fileName, questions } = pending;
-    $('bank-save').disabled = true; // a double click must not save it twice
     try {
-      await saveImportedBank(fileName, questions);
+      saveImportedBank(fileName, questions);
     } catch (error) {
-      return showMessage(error.message, 'error');
-    } finally {
-      $('bank-save').disabled = false;
+      return showMessage('Not saved. This browser has no more space for IskoQuiz data.', 'error');
     }
     showMessage(`Added ${countText(questions.length, 'question')}. Open the Library to answer them.`, 'ok');
     clearPending();
@@ -80,10 +76,10 @@
   });
   $('bank-cancel').addEventListener('click', clearPending);
 
-  $('bank-list').addEventListener('click', async e => {
+  $('bank-list').addEventListener('click', e => {
     const id = Number(e.target.dataset.remove);
     if (!id || !confirm('Remove this question bank from your account? Your saved scores will stay.')) return;
-    try { await deleteImportedBank(id); } catch (error) { return showMessage(error.message, 'error'); }
+    deleteImportedBank(id);
     clearPending();
     showMessage('Question bank removed.', 'ok');
     renderBanks();

@@ -1,6 +1,5 @@
 /* Home: greeting and account stats */
-(async () => {
-  await ready;
+(() => {
   const user = currentUser();
 
   if (user) {

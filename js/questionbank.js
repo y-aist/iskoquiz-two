@@ -3,8 +3,8 @@
    1. Check a JSON file   2. Load the banks   3. Group into quizzes
 
    Questions come from two places:
-   - files listed in QUESTION_BANKS (js/data.js), for every student
-   - files imported on the Create page, saved by the backend
+   - GE_QUESTIONS in js/ge-questions.js, for every student
+   - JSON files imported on the Create page, saved in localStorage
      for the account that imported them
 
    One question in a JSON file looks like this (see question-banks/template.json):
@@ -34,7 +34,11 @@ function readBank(text) {
     return { questions: [], errors: [`This is not valid JSON${errorPlace(error, text)}. Look for a missing comma, quotation mark or bracket.`] };
   }
 
-  const list = Array.isArray(data) ? data : data && data.questions;
+  return checkQuestions(Array.isArray(data) ? data : data && data.questions);
+}
+
+// A list of questions -> { questions, errors }. questions has only the good ones.
+function checkQuestions(list) {
   if (!Array.isArray(list)) return { questions: [], errors: ['The file must be a list of questions that starts with [ and ends with ].'] };
   if (!list.length) return { questions: [], errors: ['The file has no questions.'] };
 
@@ -129,45 +133,29 @@ function mergeQuestions(list, more) {
   return [...list, ...added];
 }
 
-// Throws an error if it was not saved
-async function saveImportedBank(fileName, questions) {
-  account.banks.push((await api('POST', '/banks', { fileName, questions })).bank);
+// Imported banks of the logged-in account: [{ id, owner, fileName, questions }]
+function myBanks() {
+  const user = currentUser();
+  return load('iskoquiz.banks', []).filter(bank => user && bank.owner === user.email);
 }
 
-async function deleteImportedBank(id) {
-  await api('DELETE', '/banks/' + id);
-  account.banks = account.banks.filter(bank => bank.id !== id);
+function saveImportedBank(fileName, questions) {
+  const bank = { id: Date.now(), owner: currentUser().email, fileName, questions };
+  store('iskoquiz.banks', [...load('iskoquiz.banks', []), bank]);
 }
 
-async function loadBankFile(file) {
-  let text;
-  try {
-    const response = await fetch(file);
-    if (!response.ok) throw new Error(response.status);
-    text = await response.text();
-  } catch (error) {
-    const help = location.protocol === 'file:'
-      ? 'Open the website at http://localhost:3000 instead of double-clicking the file.'
-      : 'Check the file name in js/data.js, then refresh.';
-    return { questions: [], errors: [`Could not open ${file}. ${help}`] };
-  }
-  const { questions, errors } = readBank(text);
-  if (!errors.length) return { questions, errors };
-  console.error(`Problems in ${file}:`, errors);
-  const more = errors.length > 1 ? ` (and ${errors.length - 1} more)` : '';
-  return { questions: [], errors: [`${file} was not loaded. ${errors[0]}${more}`] };
+function deleteImportedBank(id) {
+  store('iskoquiz.banks', load('iskoquiz.banks', []).filter(bank => bank.id !== id));
 }
-
-// The listed files are only downloaded once per page
-let listedFiles;
 
 // Every question this student can use -> { questions, errors }
-async function loadQuestionBank() {
-  if (!listedFiles) listedFiles = Promise.all(QUESTION_BANKS.map(loadBankFile));
-  const files = await listedFiles;
+function loadQuestionBank() {
+  const ge = checkQuestions(GE_QUESTIONS);
+  const errors = ge.errors.length ? [`Some questions in js/ge-questions.js were skipped. ${ge.errors[0]}`] : [];
+  if (errors.length) console.error('Problems in js/ge-questions.js:', ge.errors);
   return {
-    questions: [...files, ...account.banks].reduce((list, bank) => mergeQuestions(list, bank.questions), []),
-    errors: files.flatMap(file => file.errors),
+    questions: [ge, ...myBanks()].reduce((list, bank) => mergeQuestions(list, bank.questions), []),
+    errors,
   };
 }
 

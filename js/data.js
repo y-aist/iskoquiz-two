@@ -1,7 +1,7 @@
 /* =========================================================
    IskoQuiz data
-   GE_COURSES drives the Library. QUIZZES and GE_REVIEWERS stay
-   empty until the team adds real content.
+   GE_COURSES drives the Library. The questions themselves are in
+   js/ge-questions.js.
    ========================================================= */
 
 const GE_COURSES = [
@@ -19,47 +19,3 @@ const GE_COURSES = [
   { id: 'GNED12', code: 'GNED 12', title: 'Dalumat ng/sa Filipino' },
   { id: 'GNED14', code: 'GNED 14', title: 'Panitikang Panlipunan' },
 ];
-
-/* Question bank files that every student gets.
-   To add one: put the .json file in the question-banks folder, then add its name here, e.g.
-   'question-banks/my-file.json' */
-const QUESTION_BANKS = [
-  'IskoQuiz_GE_question_bank.json',
-];
-
-/* Add a quiz later like this. Its course card turns on automatically.
-QUIZZES.GNED02 = {
-  title: 'Chapter 1: Introduction to Ethics',
-  questions: [
-    { q: 'Question text?', options: ['A', 'B', 'C', 'D'], answer: 1, explain: 'Why B is right.' },
-  ],
-};
-*/
-const QUIZZES = {};
-
-/* Pre-made GE reviewers (empty for now, the team will write these).
-   One entry per topic. It shows under its course in the Library by itself.
-   Use the same format for every entry:
-GE_REVIEWERS.push({
-  id: 'ge-GNED02-1',             // must be unique, starts with ge-
-  source: 'ge',
-  courseId: 'GNED02',            // must match an id in GE_COURSES
-  subject: 'GNED 02 – Ethics',
-  title: 'Topic name',
-  sections: [
-    {
-      heading: 'Concept name',
-      explanation: 'Simple explanation of the concept.',
-      points: ['Important note 1', 'Important note 2'],
-      examples: ['Situation that shows the concept in real life.'],
-    },
-  ],
-  questions: [
-    { type: 'mc', q: 'Question?', options: ['A', 'B', 'C', 'D'], answer: 0, explain: 'Why.' },
-    { type: 'tf', q: 'Statement.', options: ['True', 'False'], answer: 1, explain: 'Why.' },
-    { type: 'id', q: 'Question?', options: [], answer: 'exact answer', explain: 'Why.' },
-  ],
-  flashcards: [{ front: 'Term', back: 'Meaning' }],
-});
-*/
-const GE_REVIEWERS = [];
